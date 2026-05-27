@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  SALES
+  OPERATIONS
+  VIEWER
+}
+
+enum CompanyStatus {
+  PROSPECT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  WON
+  LOST
+  ARCHIVED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RequestStatus {
+  NEW
+  REVIEWING
+  APPROVED
+  REJECTED
+  SENT
+  DELIVERED
+  CLOSED
+  ARCHIVED
+}
+
+enum SettingType {
+  STRING
+  NUMBER
+  BOOLEAN
+  JSON
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(VIEWER)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  assignedItems Inquiry[]      @relation("InquiryAssignee")
+  notes         AdminNote[]
+  activityLogs  ActivityLog[]
+  settings      WebsiteSetting[]
+  documents     DocumentAsset[]
+  notifications Notification[]
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Company {
+  id                    String                 @id @default(cuid())
+  companyName           String
+  industry              String?
+  contactPerson         String?
+  email                 String?
+  phone                 String?
+  website               String?
+  city                  String?
+  state                 String?
+  country               String                 @default("India")
+  address               String?
+  gstNumber             String?
+  status                CompanyStatus          @default(PROSPECT)
+  notes                 String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  inquiries             Inquiry[]
+  quoteRequests         QuoteRequest[]
+  sampleRequests        SampleRequest[]
+  adminNotes            AdminNote[]
+  calculatorSubmissions CalculatorSubmission[]
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Inquiry {
+  id            String        @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  companyName   String?
+  designation   String?
+  city          String?
+  country       String?
+  industry      String?
+  inquiryType   String
+  message       String
+  sourcePage    String?
+  status        InquiryStatus @default(NEW)
+  priority      Priority      @default(MEDIUM)
+  assignedToId  String?
+  followUpDate  DateTime?
+  internalNotes String?
+  companyId     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  assignedTo    User?         @relation("InquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  company       Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  notes         AdminNote[]
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([companyId])
+  @@index([assignedToId])
+}
+
+model QuoteRequest {
+  id                    String        @id @default(cuid())
+  companyId             String?
+  contactPerson         String
+  email                 String
+  phone                 String?
+  productCategory       String
+  currentMaterial       String?
+  currentPlasticGrade   String?
+  monthlyQuantity       Float?
+  targetApplication     String?
+  strengthRequirement   String?
+  foodContactRequired   Boolean       @default(false)
+  colorRequirement      String?
+  sustainabilityGoal    String?
+  expectedPriceRange    String?
+  message               String?
+  status                RequestStatus @default(NEW)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  company               Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  notes                 AdminNote[]
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([companyId])
+}
+
+model SampleRequest {
+  id                    String        @id @default(cuid())
+  companyId             String?
+  contactPerson         String
+  email                 String
+  phone                 String?
+  requestedMaterialType String
+  application           String
+  quantity              Float?
+  deliveryAddress       String?
+  courierTracking       String?
+  status                RequestStatus @default(NEW)
+  remarks               String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  company               Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  notes                 AdminNote[]
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@index([companyId])
+}
+
+model CalculatorSubmission {
+  id                         String   @id @default(cuid())
+  companyName                String?
+  contactPerson              String
+  email                      String
+  phone                      String?
+  plasticType                String
+  currentGrade               String?
+  currentQuantity            Float
+  limexReplacementPercentage Float
+  estimatedCostSaving        Float?
+  estimatedPlasticReduction  Float?
+  estimatedCo2Impact         Float?
+  assumptionsUsed            Json?
+  convertedToLead            Boolean  @default(false)
+  companyId                  String?
+  createdAt                  DateTime @default(now())
+  company                    Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([email])
+  @@index([createdAt])
+  @@index([companyId])
+}
+
+model AdminNote {
+  id             String         @id @default(cuid())
+  content        String
+  createdById    String
+  companyId      String?
+  inquiryId      String?
+  quoteRequestId String?
+  sampleRequestId String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  createdBy      User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  company        Company?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  inquiry        Inquiry?       @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  quoteRequest   QuoteRequest?  @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  sampleRequest  SampleRequest? @relation(fields: [sampleRequestId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([companyId])
+  @@index([inquiryId])
+  @@index([quoteRequestId])
+  @@index([sampleRequestId])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model WebsiteSetting {
+  id          String      @id @default(cuid())
+  key         String      @unique
+  value       Json
+  type        SettingType @default(STRING)
+  updatedById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  updatedBy   User?       @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([updatedById])
+}
+
+model DocumentAsset {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  fileUrl      String
+  fileType     String
+  category     String
+  isPublic     Boolean  @default(false)
+  uploadedById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([uploadedById])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  title     String
+  message   String
+  type      NotificationType @default(INFO)
+  isRead    Boolean          @default(false)
+  userId    String
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId])
+}
