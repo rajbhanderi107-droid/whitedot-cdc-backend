@@ -16,6 +16,7 @@ export function setAuthCookie(res: Response, token: string) {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
+    domain: env.COOKIE_DOMAIN || undefined,
     maxAge: 8 * 60 * 60 * 1000,
     path: "/",
   });
@@ -26,6 +27,7 @@ export function clearAuthCookie(res: Response) {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
+    domain: env.COOKIE_DOMAIN || undefined,
     path: "/",
   });
 }

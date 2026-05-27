@@ -37,6 +37,7 @@ Required:
 - `DATABASE_URL`
 - `JWT_SECRET`
 - `FRONTEND_URL`
+- `FRONTEND_URLS`
 - `NODE_ENV`
 - `PORT`
 - `ADMIN_SEED_EMAIL`
@@ -44,6 +45,7 @@ Required:
 
 Optional:
 
+- `COOKIE_DOMAIN`
 - `SMTP_HOST`
 - `SMTP_PORT`
 - `SMTP_USER`
@@ -58,6 +60,7 @@ Never commit `.env`.
 ```bash
 npm run prisma:generate
 npm run prisma:migrate
+npm run prisma:deploy
 npm run prisma:studio
 npm run seed
 ```
@@ -100,8 +103,8 @@ Railway or Render:
 
 1. Create a backend service from the repository.
 2. Set root directory to `server`.
-3. Build command: `npm install && npm run build && npm run prisma:generate`.
-4. Start command: `npm run start`.
+3. Build command: `npm ci && npm run prisma:generate && npm run build`.
+4. Start command: `npm run prisma:deploy && npm run start`.
 5. Add environment variables from `.env.example`.
 6. Run Prisma migration against Supabase or Neon before production use.
 
@@ -115,6 +118,13 @@ Supabase or Neon:
 Frontend:
 
 Set `VITE_API_URL` to the deployed backend origin. Set backend `FRONTEND_URL` to the exact frontend domain, for example `https://yourdomain.com`.
+Use `FRONTEND_URLS` for multiple allowed origins, separated by commas. Use `COOKIE_DOMAIN` only when the API and frontend share a parent domain and browser cookie policy requires it.
+
+Render blueprint deployment is available in `render.yaml`. Docker deployment is available through `Dockerfile`.
+
+## Endpoint Reference
+
+See `API.md` for the full endpoint list and request groups.
 
 ## Security Notes
 

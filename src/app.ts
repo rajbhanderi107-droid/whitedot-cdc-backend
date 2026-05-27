@@ -4,7 +4,8 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
-import { env, isProduction } from "./config/env.js";
+import { allowedFrontendOrigins, isProduction } from "./config/env.js";
+import { prisma } from "./config/prisma.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import { adminRouter } from "./routes/admin.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
@@ -18,7 +19,10 @@ export function createApp() {
   app.use(compression());
   app.use(
     cors({
-      origin: env.FRONTEND_URL,
+      origin(origin, callback) {
+        if (!origin || allowedFrontendOrigins.includes(origin)) return callback(null, true);
+        return callback(new Error("Origin is not allowed by CORS"));
+      },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization"],
@@ -29,6 +33,14 @@ export function createApp() {
   app.use(morgan(isProduction ? "combined" : "dev"));
 
   app.get("/health", (_req, res) => res.json({ success: true, message: "WhiteDot API healthy" }));
+  app.get("/ready", async (_req, res, next) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ success: true, message: "WhiteDot API ready" });
+    } catch (error) {
+      next(error);
+    }
+  });
   app.use("/api/auth", authRouter);
   app.use("/api/public", publicRouter);
   app.use("/api", adminRouter);
