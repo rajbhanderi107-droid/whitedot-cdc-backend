@@ -67,6 +67,32 @@ npm run seed
 
 The seed command creates or updates a local `SUPER_ADMIN` user using `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD`.
 
+## Local PostgreSQL
+
+If Docker Desktop is installed:
+
+```bash
+npm run db:up
+npm run prisma:migrate
+npm run seed
+npm run dev
+```
+
+Then verify:
+
+```bash
+curl http://localhost:8080/health
+curl http://localhost:8080/ready
+```
+
+If Docker Desktop is not installed, create a Supabase or Neon PostgreSQL database and paste its connection string into `DATABASE_URL` in `.env`, then run:
+
+```bash
+npm run prisma:migrate
+npm run seed
+npm run dev
+```
+
 ## API Overview
 
 Auth:
