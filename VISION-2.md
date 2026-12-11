@@ -4,7 +4,7 @@ This backend is the production API layer for the WhiteDot LIMEX office platform.
 
 - Frontend/admin: current WhiteDot website, Vercel, Netlify, or current host
 - Admin URL: `https://yourdomain.com/admin`
-- Backend: Railway or Render
+- Backend: Hostinger VPS
 - Database: Supabase PostgreSQL or Neon PostgreSQL
 - ORM: Prisma
 - Auth: JWT stored in secure HTTP-only cookies

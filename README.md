@@ -96,7 +96,7 @@ Admin endpoints require a valid auth cookie. Write actions require staff roles, 
 
 ## Deployment
 
-Railway or Render:
+Hostinger VPS (the only host WhiteDot uses):
 
 1. Create a backend service from the repository.
 2. Set root directory to `server`.
